@@ -177,9 +177,9 @@
 
           <fieldset class="field product-field" style="padding:0;border:0;margin-inline:0">
             <legend>購買物品<span class="required" aria-hidden="true">*</span></legend>
-            <p class="field-hint">勾選需要的用品，再選擇尺寸／規格與數量。營養品請選容量或包裝規格。</p>
+            <p class="field-hint">勾選需要的用品；尺寸／規格可選填，數量可選 1–20 或自訂。營養品可選容量或包裝規格。</p>
             <div class="product-list" id="productList"></div>
-            <p class="field-hint">尺寸選項為常見規格示例，請以商品包裝、店內供貨及醫療人員指定規格為準。</p>
+            <p class="field-hint">尺寸選項為常見規格示例，可不選；如需尺寸，請以商品包裝、店內供貨及醫療人員指定規格為準。</p>
             <p class="product-error" id="productError" role="alert" hidden>請至少勾選一項購買物品。</p>
           </fieldset>
 
@@ -260,11 +260,11 @@
 
       const size = document.createElement("select");
       size.className = "product-size";
-      size.setAttribute("aria-label", product.name + "尺寸或規格");
+      size.setAttribute("aria-label", product.name + "尺寸或規格（選填）");
       size.disabled = true;
       const placeholder = document.createElement("option");
       placeholder.value = "";
-      placeholder.textContent = "選擇尺寸／規格";
+      placeholder.textContent = "尺寸／規格（選填）";
       size.appendChild(placeholder);
       product.sizes.forEach(value => {
         const option = document.createElement("option");
@@ -273,16 +273,36 @@
         size.appendChild(option);
       });
 
-      const quantity = document.createElement("input");
+      const quantity = document.createElement("select");
       quantity.className = "product-quantity";
-      quantity.type = "number";
-      quantity.min = "1";
-      quantity.max = "9999";
-      quantity.value = "1";
-      quantity.inputMode = "numeric";
       quantity.setAttribute("aria-label", product.name + "數量");
       quantity.disabled = true;
+      const quantityPlaceholder = document.createElement("option");
+      quantityPlaceholder.value = "";
+      quantityPlaceholder.textContent = "數量";
+      quantity.appendChild(quantityPlaceholder);
+      for (let count = 1; count <= 20; count++) {
+        const option = document.createElement("option");
+        option.value = String(count);
+        option.textContent = String(count);
+        quantity.appendChild(option);
+      }
+      const customQuantityOption = document.createElement("option");
+      customQuantityOption.value = "custom";
+      customQuantityOption.textContent = "自訂";
+      quantity.appendChild(customQuantityOption);
 
+      const customQuantity = document.createElement("input");
+      customQuantity.className = "custom-quantity";
+      customQuantity.type = "number";
+      customQuantity.min = "1";
+      customQuantity.max = "9999";
+      customQuantity.step = "1";
+      customQuantity.inputMode = "numeric";
+      customQuantity.placeholder = "輸入數量";
+      customQuantity.setAttribute("aria-label", product.name + "自訂數量");
+      customQuantity.hidden = true;
+      customQuantity.disabled = true;
       row.append(toggle);
       if (product.customName) {
         const customName = document.createElement("input");
@@ -292,10 +312,10 @@
         customName.placeholder = "填寫用品名稱";
         customName.setAttribute("aria-label", "其他醫療用品名稱");
         customName.disabled = true;
-        row.append(size, quantity, customName);
+        row.append(size, quantity, customQuantity, customName);
         row.dataset.customName = "true";
       } else {
-        row.append(size, quantity);
+        row.append(size, quantity, customQuantity);
       }
 
       const customSize = document.createElement("input");
@@ -310,9 +330,14 @@
 
       checkbox.addEventListener("change", () => {
         size.disabled = !checkbox.checked;
-        size.required = checkbox.checked;
+        size.required = false;
         quantity.disabled = !checkbox.checked;
         quantity.required = checkbox.checked;
+        if (!checkbox.checked || quantity.value !== "custom") {
+          customQuantity.hidden = true;
+          customQuantity.disabled = true;
+          customQuantity.required = false;
+        }
         if (row.dataset.customName === "true") {
           const customName = row.querySelector(".custom-name");
           customName.disabled = !checkbox.checked;
@@ -320,7 +345,11 @@
         }
         if (!checkbox.checked) {
           size.value = "";
-          quantity.value = "1";
+          quantity.value = "";
+          customQuantity.value = "";
+          customQuantity.hidden = true;
+          customQuantity.disabled = true;
+          customQuantity.required = false;
           customSize.value = "";
           customSize.hidden = true;
           customSize.disabled = true;
@@ -336,8 +365,16 @@
           : size.value === product.customSize;
         customSize.hidden = !needsCustom;
         customSize.disabled = !needsCustom;
-        customSize.required = needsCustom;
+        customSize.required = false;
         if (!needsCustom) customSize.value = "";
+      });
+
+      quantity.addEventListener("change", () => {
+        const needsCustomQuantity = quantity.value === "custom";
+        customQuantity.hidden = !needsCustomQuantity;
+        customQuantity.disabled = !needsCustomQuantity;
+        customQuantity.required = needsCustomQuantity;
+        if (!needsCustomQuantity) customQuantity.value = "";
       });
 
       productList.appendChild(row);
@@ -399,9 +436,16 @@
           : row.querySelector(".product-toggle span").textContent;
         const sizeSelect = row.querySelector(".product-size");
         const customSize = row.querySelector(".custom-spec");
-        const size = customSize.disabled ? sizeSelect.value : customSize.value.trim();
-        const quantity = row.querySelector(".product-quantity").value;
-        return itemName + "（" + size + "）× " + quantity;
+        const size = !customSize.disabled && customSize.value.trim()
+          ? customSize.value.trim()
+          : sizeSelect.value;
+        const quantitySelect = row.querySelector(".product-quantity");
+        const customQuantity = row.querySelector(".custom-quantity");
+        const quantity = quantitySelect.value === "custom"
+          ? customQuantity.value
+          : quantitySelect.value;
+        const sizeText = size ? "（" + size + "）" : "（尺寸未指定）";
+        return itemName + sizeText + " × " + quantity;
       });
 
       productError.hidden = true;
