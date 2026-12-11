@@ -296,7 +296,6 @@
       customQuantity.className = "custom-quantity";
       customQuantity.type = "number";
       customQuantity.min = "1";
-      customQuantity.max = "9999";
       customQuantity.step = "1";
       customQuantity.inputMode = "numeric";
       customQuantity.placeholder = "輸入數量";
@@ -353,7 +352,7 @@
           customSize.value = "";
           customSize.hidden = true;
           customSize.disabled = true;
-          customSize.required = false;
+          customSize.required = needsCustom;
           if (row.dataset.customName === "true") row.querySelector(".custom-name").value = "";
         }
         productError.hidden = true;
