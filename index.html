@@ -94,6 +94,7 @@
     .product-toggle span { font-size: .92rem; font-weight: 700; }
     .product-toggle input[type="checkbox"] { flex: 0 0 21px; width: 21px; height: 21px; min-height: 21px; margin: 0; padding: 0; accent-color: var(--green); }
     .product-details { display: grid; grid-template-columns: minmax(0, 1fr) 105px; gap: 8px; margin-top: 10px; }
+    .product-details[hidden] { display: none; }
     .product-details.no-size { grid-template-columns: minmax(0, 1fr); }
     .product-details select, .product-details input { min-height: 44px; padding: 8px 10px; }
     .product-details .custom-spec, .product-details .custom-name, .product-details .custom-quantity { grid-column: 1 / -1; }
@@ -135,9 +136,11 @@
     .footer { padding: 18px 24px 22px; color: var(--muted); text-align: center; font-size: .78rem; }
     .footer strong { color: var(--green); }
     @media (max-width: 520px) {
-      .product-row { grid-template-columns: minmax(0, 1fr) 82px; }
-      .product-toggle { grid-column: 1 / -1; }
-      .product-row .custom-spec, .product-row .custom-name, .product-row .custom-quantity { grid-column: 1 / -1; }
+      .category-grid { gap: 7px; }
+      .category-button { min-height: 54px; padding: 9px; gap: 7px; }
+      .category-count { font-size: .72rem; }
+      .category-panel { padding: 12px; }
+      .product-details { grid-template-columns: minmax(0, 1fr) 90px; }
       body { padding: 10px; }
       .brand { margin: 0 0 12px 3px; }
       .card { border-radius: 19px; }
@@ -639,22 +642,23 @@
         return;
       }
 
-      const incomplete = selectedEntries.find(item =>
-        !item.quantity ||
-        (item.quantity === "custom" &&
-          (!item.customQuantity || !Number.isInteger(Number(item.customQuantity)) || Number(item.customQuantity) < 1)) ||
-        (item.customName !== undefined && !item.customName.trim()) ||
-        (item.size && productCategories
+      const incomplete = selectedEntries.find(item => {
+        const product = productCategories
           .flatMap(category => category.products)
-          .find(product => product.id === item.productId)?.customSize?.includes(item.size) &&
-          !item.customSpec.trim())
-      );
+          .find(value => value.id === item.productId);
+        const needsCustomSize = Boolean(product && product.customSize && product.customSize.includes(item.size));
+        return !item.quantity ||
+          (item.quantity === "custom" &&
+            (!item.customQuantity || !Number.isInteger(Number(item.customQuantity)) || Number(item.customQuantity) < 1)) ||
+          (product && product.customName && !item.customName.trim()) ||
+          (needsCustomSize && !item.customSpec.trim());
+      });
 
       if (incomplete) {
         const category = productCategories.find(item => item.id === incomplete.categoryId);
+        showCategory(category);
         productError.textContent = "請完成已勾選商品的數量或自訂欄位。";
         productError.hidden = false;
-        showCategory(category);
         const row = Array.from(productList.children).find(item => item.dataset.productId === incomplete.productId);
         const field = row.querySelector(".product-quantity").value === "custom" && !incomplete.customQuantity
           ? row.querySelector(".custom-quantity")
