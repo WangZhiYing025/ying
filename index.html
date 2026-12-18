@@ -76,29 +76,30 @@
       outline: 3px solid rgba(215,163,91,.55); outline-offset: 2px; border-color: var(--green);
     }
     .field-hint { margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
-    .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
-    .category-button { display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
-    .category-button:hover { border-color: #9bb7a3; background: #f8fbf8; }
-    .category-button.active { border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
-    .category-icon { flex: 0 0 30px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #f2f5f1; font-size: 17px; }
-    .category-name { flex: 1; font-size: .9rem; font-weight: 750; line-height: 1.3; }
-    .category-count { color: var(--green); font-size: .78rem; font-weight: 750; white-space: nowrap; }
-    .category-panel { margin-top: 14px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
-    .category-panel[hidden] { display: none; }
-    .category-panel h3 { margin: 0; color: var(--green); font-size: 1.05rem; }
-    .category-panel .field-hint { margin: 4px 0 12px; }
-    .product-list { display: grid; gap: 9px; }
-    .product-row { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: white; }
-    .product-row.is-selected { border-color: #aec8b4; background: #f7fbf8; }
-    .product-toggle { display: flex; align-items: center; gap: 9px; margin: 0; cursor: pointer; }
-    .product-toggle span { font-size: .92rem; font-weight: 700; }
-    .product-toggle input[type="checkbox"] { flex: 0 0 21px; width: 21px; height: 21px; min-height: 21px; margin: 0; padding: 0; accent-color: var(--green); }
-    .product-details { display: grid; grid-template-columns: minmax(0, 1fr) 105px; gap: 8px; margin-top: 10px; }
-    .product-details[hidden] { display: none; }
-    .product-details.no-size { grid-template-columns: minmax(0, 1fr); }
-    .product-details select, .product-details input { min-height: 44px; padding: 8px 10px; }
-    .product-details .custom-spec, .product-details .custom-name, .product-details .custom-quantity { grid-column: 1 / -1; }
-    .product-details input:disabled, .product-details select:disabled { background: #f2f4f1; color: #89948c; }
+    .shopping-fields { display: grid; gap: 15px; margin-top: 14px; }
+    .shopping-fields .field { margin: 0; }
+    .shopping-fields select, .shopping-fields input { min-height: 48px; }
+    .quantity-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+    .quantity-row input[hidden] { display: none; }
+    .add-item {
+      width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #a9c3af;
+      border-radius: 11px; background: var(--green-soft); color: var(--green);
+      font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .add-item:hover:not(:disabled) { background: #e2eee4; }
+    .add-item:disabled { cursor: not-allowed; opacity: .55; }
+    .order-box { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcfa; }
+    .order-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .order-heading h3 { margin: 0; color: var(--green); font-size: 1rem; }
+    .order-heading span { color: var(--muted); font-size: .82rem; }
+    .empty-order { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
+    .order-list { display: grid; gap: 8px; margin: 11px 0 0; padding: 0; list-style: none; }
+    .order-list[hidden] { display: none; }
+    .order-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px; border-radius: 10px; background: white; border: 1px solid var(--line); }
+    .order-item-name { display: block; font-weight: 750; }
+    .order-item-details { display: block; color: var(--muted); font-size: .82rem; }
+    .remove-item { min-height: 38px; padding: 6px 10px; border: 1px solid #e6c6c1; border-radius: 9px; background: #fff; color: var(--danger); font: inherit; font-size: .82rem; cursor: pointer; }
+    .remove-item:hover { background: #fff7f5; }
     .product-error { margin: 10px 0 0; color: var(--danger); font-size: .86rem; }
     .product-error[hidden] { display: none; }
     .time-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
@@ -136,11 +137,8 @@
     .footer { padding: 18px 24px 22px; color: var(--muted); text-align: center; font-size: .78rem; }
     .footer strong { color: var(--green); }
     @media (max-width: 520px) {
-      .category-grid { gap: 7px; }
-      .category-button { min-height: 54px; padding: 9px; gap: 7px; }
-      .category-count { font-size: .72rem; }
-      .category-panel { padding: 12px; }
-      .product-details { grid-template-columns: minmax(0, 1fr) 90px; }
+      .quantity-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+      .order-box { padding: 12px; }
       body { padding: 10px; }
       .brand { margin: 0 0 12px 3px; }
       .card { border-radius: 19px; }
@@ -192,16 +190,56 @@
             <textarea id="address" name="address" autocomplete="street-address" maxlength="300" placeholder="請輸入完整宅配地址" required></textarea>
           </div>
 
-                    <fieldset class="field product-field" style="padding:0;border:0;margin-inline:0">
+                              <fieldset class="field product-field" style="padding:0;border:0;margin-inline:0">
             <legend>購買物品<span class="required" aria-hidden="true">*</span></legend>
-            <p class="field-hint">先選商品種類，再勾選想購買的商品並選擇數量。切換種類時，已勾選商品會保留。</p>
-            <div class="category-grid" id="categoryGrid" aria-label="商品種類"></div>
-            <section class="category-panel" id="categoryPanel" hidden aria-labelledby="activeCategoryTitle">
-              <h3 id="activeCategoryTitle"></h3>
-              <p class="field-hint">尺寸只在有尺寸選項的商品中顯示，可不選；數量可選 1–20 或自訂。</p>
-              <div class="product-list" id="productList"></div>
+            <p class="field-hint">依序選擇商品種類、商品、尺寸（選填）及數量；加入清單後可繼續選購。</p>
+
+            <div class="shopping-fields">
+              <div class="field">
+                <label for="categorySelect">商品種類<span class="required" aria-hidden="true">*</span></label>
+                <select id="categorySelect" required>
+                  <option value="">請選擇商品種類</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="productSelect">商品<span class="required" aria-hidden="true">*</span></label>
+                <select id="productSelect" required disabled>
+                  <option value="">請先選擇商品種類</option>
+                </select>
+              </div>
+
+              <div class="field" id="sizeField">
+                <label for="sizeSelect">尺寸／規格</label>
+                <select id="sizeSelect" disabled>
+                  <option value="">此商品不需選擇尺寸</option>
+                </select>
+                <p class="field-hint">尺寸為選填，可保留「不指定」。</p>
+              </div>
+
+              <div class="field">
+                <label for="quantitySelect">數量<span class="required" aria-hidden="true">*</span></label>
+                <div class="quantity-row">
+                  <select id="quantitySelect" required disabled>
+                    <option value="">請選擇數量</option>
+                  </select>
+                  <input id="customQuantity" type="number" min="1" step="1" inputmode="numeric"
+                    placeholder="輸入自訂數量" aria-label="自訂數量" hidden disabled>
+                </div>
+              </div>
+
+              <button class="add-item" id="addItemButton" type="button" disabled>＋ 加入購買清單</button>
+            </div>
+
+            <section class="order-box" aria-labelledby="orderTitle">
+              <div class="order-heading">
+                <h3 id="orderTitle">已選商品</h3>
+                <span id="itemCount">0 項</span>
+              </div>
+              <p class="empty-order" id="emptyOrder">尚未加入商品</p>
+              <ul class="order-list" id="orderList" aria-live="polite" hidden></ul>
             </section>
-            <p class="product-error" id="productError" role="alert" hidden>請先選擇商品種類，並勾選至少一項商品。</p>
+            <p class="product-error" id="productError" role="alert" hidden></p>
           </fieldset>
 
           <fieldset class="field" style="padding:0;border:0;margin-inline:0">
@@ -254,17 +292,24 @@
     const result = document.getElementById("result");
     const summary = document.getElementById("summary");
     const copyButton = document.getElementById("copyButton");
-    const categoryGrid = document.getElementById("categoryGrid");
-    const categoryPanel = document.getElementById("categoryPanel");
-    const activeCategoryTitle = document.getElementById("activeCategoryTitle");
-    const productList = document.getElementById("productList");
+    const categorySelect = document.getElementById("categorySelect");
+    const productSelect = document.getElementById("productSelect");
+    const sizeSelect = document.getElementById("sizeSelect");
+    const sizeField = document.getElementById("sizeField");
+    const quantitySelect = document.getElementById("quantitySelect");
+    const customQuantity = document.getElementById("customQuantity");
+    const addItemButton = document.getElementById("addItemButton");
+    const orderList = document.getElementById("orderList");
+    const emptyOrder = document.getElementById("emptyOrder");
+    const itemCount = document.getElementById("itemCount");
     const productError = document.getElementById("productError");
+    const cartItems = [];
 
     const productCategories = [
       {
-        id: "wound", name: "傷口護理", icon: "🩹",
+        id: "wound", name: "傷口護理",
         products: [
-          { id: "gauze", name: "紗布", sizes: ["2×2 吋／5×5 cm", "3×3 吋／7.5×7.5 cm", "4×4 吋／10×10 cm", "其他尺寸"], customSize: ["其他尺寸"] },
+          { id: "gauze", name: "紗布", sizes: ["2×2 吋／5×5 cm", "3×3 吋／7.5×7.5 cm", "4×4 吋／10×10 cm"] },
           { id: "wound-dressing", name: "傷口敷料" },
           { id: "wound-care", name: "傷口護理用品" },
           { id: "pressure-injury", name: "壓傷管理用品" },
@@ -272,15 +317,15 @@
         ]
       },
       {
-        id: "nutrition", name: "營養照護", icon: "🥛",
+        id: "nutrition", name: "營養照護",
         products: [
-          { id: "nutrition-product", name: "營養品", sizes: ["237 mL／瓶", "粉狀（請填重量）", "其他容量／包裝"], customSize: ["粉狀（請填重量）", "其他容量／包裝"] },
-          { id: "ng-tube", name: "鼻胃管", sizes: ["5 Fr", "6 Fr", "8 Fr", "10 Fr", "12 Fr", "14 Fr", "16 Fr", "其他尺寸"], customSize: ["其他尺寸"] },
+          { id: "nutrition-product", name: "營養品", sizes: ["237 mL／瓶", "粉狀", "其他容量／包裝"] },
+          { id: "ng-tube", name: "鼻胃管", sizes: ["5 Fr", "6 Fr", "8 Fr", "10 Fr", "12 Fr", "14 Fr", "16 Fr"] },
           { id: "health-food", name: "保健食品" }
         ]
       },
       {
-        id: "measurement", name: "健康測量", icon: "🩺",
+        id: "measurement", name: "健康測量",
         products: [
           { id: "stethoscope", name: "聽診器" },
           { id: "thermometer", name: "體溫計／耳溫槍" },
@@ -291,9 +336,9 @@
         ]
       },
       {
-        id: "respiratory", name: "呼吸照護", icon: "🌬️",
+        id: "respiratory", name: "呼吸照護",
         products: [
-          { id: "suction-catheter", name: "抽痰管", sizes: ["6 Fr", "8 Fr", "10 Fr", "12 Fr", "14 Fr", "16 Fr", "其他尺寸"], customSize: ["其他尺寸"] },
+          { id: "suction-catheter", name: "抽痰管", sizes: ["6 Fr", "8 Fr", "10 Fr", "12 Fr", "14 Fr", "16 Fr"] },
           { id: "respiratory-consumables", name: "呼吸類耗材" },
           { id: "percussion-device", name: "拍痰器" },
           { id: "nebulizer", name: "噴霧器" },
@@ -302,9 +347,9 @@
         ]
       },
       {
-        id: "home-care", name: "居家照護", icon: "🏠",
+        id: "home-care", name: "居家照護",
         products: [
-          { id: "diaper-pad", name: "尿布／看護墊", sizes: ["S", "M", "L", "XL", "XXL", "其他尺寸"], customSize: ["其他尺寸"] },
+          { id: "diaper-pad", name: "尿布／看護墊", sizes: ["S", "M", "L", "XL", "XXL"] },
           { id: "bedside-care", name: "照顧床周邊／護理室周邊" },
           { id: "air-mattress", name: "氣墊床／舒適床墊" },
           { id: "pressure-cushion", name: "減壓座墊" },
@@ -316,7 +361,7 @@
         ]
       },
       {
-        id: "mobility", name: "行動輔具", icon: "♿",
+        id: "mobility", name: "行動輔具",
         products: [
           { id: "power-wheelchair", name: "電動輪椅" },
           { id: "manual-wheelchair", name: "手推輪椅" },
@@ -326,11 +371,11 @@
           { id: "cane", name: "拐杖" },
           { id: "lift-chair", name: "起身椅" },
           { id: "stair-device", name: "上下樓梯設備" },
-          { id: "brace", name: "護具", sizes: ["S", "M", "L", "XL", "其他尺寸"], customSize: ["其他尺寸"] }
+          { id: "brace", name: "護具", sizes: ["S", "M", "L", "XL"] }
         ]
       },
       {
-        id: "rehabilitation", name: "復健設備", icon: "💪",
+        id: "rehabilitation", name: "復健設備",
         products: [
           { id: "heat-electrotherapy", name: "熱敷／電療用品" },
           { id: "rehab-equipment", name: "復健設備" },
@@ -339,9 +384,9 @@
         ]
       },
       {
-        id: "daily-living", name: "生活照護", icon: "🧺",
+        id: "daily-living", name: "生活照護",
         products: [
-          { id: "clothing", name: "衣著布服", sizes: ["S", "M", "L", "XL", "XXL", "其他尺寸"], customSize: ["其他尺寸"] },
+          { id: "clothing", name: "衣著布服", sizes: ["S", "M", "L", "XL", "XXL"] },
           { id: "personal-care", name: "私密處保養用品" },
           { id: "healthy-living", name: "健康生活用品" },
           { id: "other-medical", name: "其他醫療用品", customName: true }
@@ -349,253 +394,143 @@
       }
     ];
 
-    const selections = new Map();
-    const categoryButtons = new Map();
-    let activeCategory = null;
-
-    function updateCategoryCounts() {
-      productCategories.forEach(category => {
-        const count = Array.from(selections.values()).filter(item => item.categoryId === category.id).length;
-        const button = categoryButtons.get(category.id);
-        const badge = button.querySelector(".category-count");
-        badge.textContent = count ? "已選 " + count : "";
-        button.classList.toggle("has-selection", count > 0);
+    function appendOptions(select, placeholder, options) {
+      select.replaceChildren();
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = placeholder;
+      select.appendChild(first);
+      options.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.value;
+        option.textContent = item.label;
+        select.appendChild(option);
       });
     }
 
-    function renderProductCategories() {
-      productCategories.forEach(category => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "category-button";
-        button.setAttribute("aria-pressed", "false");
-        button.setAttribute("aria-label", category.name + "，" + category.products.length + " 種商品");
-        const icon = document.createElement("span");
-        icon.className = "category-icon";
-        icon.setAttribute("aria-hidden", "true");
-        icon.textContent = category.icon;
+    function resetProductControls() {
+      productSelect.disabled = !categorySelect.value;
+      productSelect.required = Boolean(categorySelect.value);
+      appendOptions(productSelect, categorySelect.value ? "請選擇商品" : "請先選擇商品種類", []);
+      sizeSelect.disabled = true;
+      appendOptions(sizeSelect, "此商品不需選擇尺寸", []);
+      quantitySelect.disabled = true;
+      quantitySelect.required = false;
+      appendOptions(quantitySelect, "請選擇數量", []);
+      customQuantity.value = "";
+      customQuantity.hidden = true;
+      customQuantity.disabled = true;
+      customQuantity.required = false;
+      addItemButton.disabled = true;
+      sizeField.hidden = false;
+    }
+
+    function renderCart() {
+      orderList.replaceChildren();
+      cartItems.forEach((item, index) => {
+        const row = document.createElement("li");
+        row.className = "order-item";
+        const textBox = document.createElement("span");
         const name = document.createElement("span");
-        name.className = "category-name";
-        name.textContent = category.name;
-        const count = document.createElement("span");
-        count.className = "category-count";
-        button.append(icon, name, count);
-        button.addEventListener("click", () => showCategory(category));
-        categoryGrid.appendChild(button);
-        categoryButtons.set(category.id, button);
+        name.className = "order-item-name";
+        name.textContent = item.productName;
+        const details = document.createElement("span");
+        details.className = "order-item-details";
+        details.textContent = item.categoryName + "｜" +
+          (item.size ? "尺寸：" + item.size + "｜" : "") +
+          "數量：" + item.quantity;
+        textBox.append(name, details);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-item";
+        remove.textContent = "移除";
+        remove.setAttribute("aria-label", "移除" + item.productName);
+        remove.addEventListener("click", () => {
+          cartItems.splice(index, 1);
+          renderCart();
+        });
+        row.append(textBox, remove);
+        orderList.appendChild(row);
       });
+      orderList.hidden = cartItems.length === 0;
+      emptyOrder.hidden = cartItems.length > 0;
+      itemCount.textContent = cartItems.length + " 項";
     }
 
-    function getProductDraft(product, category) {
-      return selections.get(product.id) || {
-        productId: product.id,
+    productCategories.forEach(category => {
+      categorySelect.add(new Option(category.name, category.id));
+    });
+
+    categorySelect.addEventListener("change", () => {
+      const category = productCategories.find(item => item.id === categorySelect.value);
+      resetProductControls();
+      if (category) {
+        productSelect.disabled = false;
+        productSelect.required = true;
+        appendOptions(productSelect, "請選擇商品", category.products.map(product => ({
+          value: product.id, label: product.name
+        })));
+      }
+      productError.hidden = true;
+    });
+
+    productSelect.addEventListener("change", () => {
+      const category = productCategories.find(item => item.id === categorySelect.value);
+      const product = category && category.products.find(item => item.id === productSelect.value);
+      resetProductControls();
+      if (!product) return;
+
+      productSelect.disabled = false;
+      productSelect.required = true;
+      sizeSelect.disabled = !product.sizes || product.sizes.length === 0;
+      appendOptions(sizeSelect,
+        product.sizes && product.sizes.length ? "不指定尺寸" : "此商品不需選擇尺寸",
+        (product.sizes || []).map(size => ({ value: size, label: size }))
+      );
+      quantitySelect.disabled = false;
+      quantitySelect.required = true;
+      appendOptions(quantitySelect, "請選擇數量", [
+        ...Array.from({ length: 20 }, (_, index) => ({
+          value: String(index + 1), label: String(index + 1)
+        })),
+        { value: "custom", label: "自訂" }
+      ]);
+      addItemButton.disabled = false;
+      productError.hidden = true;
+    });
+
+    quantitySelect.addEventListener("change", () => {
+      const custom = quantitySelect.value === "custom";
+      customQuantity.hidden = !custom;
+      customQuantity.disabled = !custom;
+      customQuantity.required = custom;
+      if (!custom) customQuantity.value = "";
+    });
+
+    addItemButton.addEventListener("click", () => {
+      if (!categorySelect.reportValidity()) return;
+      if (!productSelect.reportValidity()) return;
+      if (!quantitySelect.reportValidity()) return;
+      if (quantitySelect.value === "custom" && !customQuantity.reportValidity()) return;
+
+      const category = productCategories.find(item => item.id === categorySelect.value);
+      const product = category.products.find(item => item.id === productSelect.value);
+      const quantity = quantitySelect.value === "custom" ? customQuantity.value : quantitySelect.value;
+      cartItems.push({
         categoryId: category.id,
         categoryName: category.name,
-        productName: product.name,
-        customName: "",
-        size: "",
-        customSpec: "",
-        quantity: "",
-        customQuantity: ""
-      };
-    }
-
-    function createProductRow(product, category) {
-      const draft = getProductDraft(product, category);
-      const row = document.createElement("div");
-      row.className = "product-row";
-      row.dataset.productId = product.id;
-
-      const toggle = document.createElement("label");
-      toggle.className = "product-toggle";
-      const checkbox = document.createElement("input");
-      checkbox.className = "product-check";
-      checkbox.type = "checkbox";
-      checkbox.checked = selections.has(product.id);
-      checkbox.setAttribute("aria-label", "選擇" + product.name);
-      const title = document.createElement("span");
-      title.textContent = product.name;
-      toggle.append(checkbox, title);
-      row.appendChild(toggle);
-
-      const details = document.createElement("div");
-      details.className = "product-details";
-      if (!product.sizes || !product.sizes.length) details.classList.add("no-size");
-      details.hidden = !checkbox.checked;
-
-      let size = null;
-      let customSpec = null;
-      if (product.sizes && product.sizes.length) {
-        size = document.createElement("select");
-        size.setAttribute("aria-label", product.name + "尺寸（選填）");
-        const placeholder = document.createElement("option");
-        placeholder.value = "";
-        placeholder.textContent = "尺寸（選填）";
-        size.appendChild(placeholder);
-        product.sizes.forEach(value => {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = value;
-          size.appendChild(option);
-        });
-        size.value = draft.size || "";
-        details.appendChild(size);
-
-        if (product.customSize && product.customSize.includes(size.value)) {
-          customSpec = document.createElement("input");
-          customSpec.type = "text";
-          customSpec.className = "custom-spec";
-          customSpec.maxLength = 80;
-          customSpec.placeholder = "填寫其他尺寸／規格";
-          customSpec.value = draft.customSpec || "";
-          customSpec.setAttribute("aria-label", product.name + "自訂尺寸");
-          customSpec.required = true;
-          details.appendChild(customSpec);
-        } else {
-          customSpec = document.createElement("input");
-          customSpec.type = "text";
-          customSpec.className = "custom-spec";
-          customSpec.maxLength = 80;
-          customSpec.placeholder = "填寫其他尺寸／規格";
-          customSpec.value = draft.customSpec || "";
-          customSpec.setAttribute("aria-label", product.name + "自訂尺寸");
-          customSpec.hidden = true;
-          customSpec.disabled = true;
-          details.appendChild(customSpec);
-        }
-
-        size.addEventListener("change", () => {
-          draft.size = size.value;
-          const needsCustom = Boolean(product.customSize && product.customSize.includes(size.value));
-          customSpec.hidden = !needsCustom;
-          customSpec.disabled = !needsCustom;
-          customSpec.required = needsCustom;
-          if (!needsCustom) {
-            customSpec.value = "";
-            draft.customSpec = "";
-          }
-          row.classList.toggle("is-selected", checkbox.checked);
-          if (checkbox.checked) selections.set(product.id, draft);
-        });
-
-        customSpec.addEventListener("input", () => {
-          draft.customSpec = customSpec.value;
-          if (checkbox.checked) selections.set(product.id, draft);
-        });
-      }
-
-      const quantity = document.createElement("select");
-      quantity.className = "product-quantity";
-      quantity.setAttribute("aria-label", product.name + "數量");
-      quantity.required = checkbox.checked;
-      const quantityPlaceholder = document.createElement("option");
-      quantityPlaceholder.value = "";
-      quantityPlaceholder.textContent = "數量";
-      quantity.appendChild(quantityPlaceholder);
-      for (let count = 1; count <= 20; count++) {
-        const option = document.createElement("option");
-        option.value = String(count);
-        option.textContent = String(count);
-        quantity.appendChild(option);
-      }
-      const customOption = document.createElement("option");
-      customOption.value = "custom";
-      customOption.textContent = "自訂";
-      quantity.appendChild(customOption);
-      quantity.value = draft.quantity || "";
-      details.appendChild(quantity);
-
-      const customQuantity = document.createElement("input");
-      customQuantity.type = "number";
-      customQuantity.className = "custom-quantity";
-      customQuantity.min = "1";
-      customQuantity.step = "1";
-      customQuantity.inputMode = "numeric";
-      customQuantity.placeholder = "輸入自訂數量";
-      customQuantity.value = draft.customQuantity || "";
-      customQuantity.setAttribute("aria-label", product.name + "自訂數量");
-      customQuantity.hidden = quantity.value !== "custom";
-      customQuantity.disabled = quantity.value !== "custom";
-      customQuantity.required = checkbox.checked && quantity.value === "custom";
-      details.appendChild(customQuantity);
-
-      let customName = null;
-      if (product.customName) {
-        customName = document.createElement("input");
-        customName.type = "text";
-        customName.className = "custom-name";
-        customName.maxLength = 100;
-        customName.placeholder = "填寫商品名稱";
-        customName.value = draft.customName || "";
-        customName.setAttribute("aria-label", "其他醫療用品名稱");
-        customName.required = checkbox.checked;
-        details.appendChild(customName);
-        customName.addEventListener("input", () => {
-          draft.customName = customName.value;
-          if (checkbox.checked) selections.set(product.id, draft);
-        });
-      }
-
-      quantity.addEventListener("change", () => {
-        draft.quantity = quantity.value;
-        const needsCustom = quantity.value === "custom";
-        customQuantity.hidden = !needsCustom;
-        customQuantity.disabled = !needsCustom;
-        customQuantity.required = checkbox.checked && needsCustom;
-        if (!needsCustom) {
-          customQuantity.value = "";
-          draft.customQuantity = "";
-        }
-        if (checkbox.checked) selections.set(product.id, draft);
+        productId: product.id,
+        productName: product.customName ? customNameInput.value.trim() : product.name,
+        size: sizeSelect.value,
+        quantity: quantity
       });
-
-      customQuantity.addEventListener("input", () => {
-        draft.customQuantity = customQuantity.value;
-        if (checkbox.checked) selections.set(product.id, draft);
-      });
-
-      checkbox.addEventListener("change", () => {
-        row.classList.toggle("is-selected", checkbox.checked);
-        details.hidden = !checkbox.checked;
-        if (checkbox.checked) {
-          selections.set(product.id, draft);
-          quantity.required = true;
-          if (customName) customName.required = true;
-          customQuantity.required = quantity.value === "custom";
-        } else {
-          selections.delete(product.id);
-          quantity.required = false;
-          if (customName) customName.required = false;
-          customQuantity.required = false;
-          productError.hidden = true;
-        }
-        updateCategoryCounts();
-      });
-
-      row.classList.toggle("is-selected", checkbox.checked);
-      if (customName && checkbox.checked) customName.required = true;
-      productList.appendChild(row);
-      return row;
-    }
-
-    function showCategory(category) {
-      activeCategory = category;
-      activeCategoryTitle.textContent = category.name;
-      categoryPanel.hidden = false;
-      productList.replaceChildren();
-      category.products.forEach(product => createProductRow(product, category));
-
-      productCategories.forEach(item => {
-        const button = categoryButtons.get(item.id);
-        const active = item.id === category.id;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
+      renderCart();
+      resetProductControls();
+      productSelect.focus();
       productError.hidden = true;
-      categoryPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    });
 
-    renderProductCategories();
+    renderCart();
     function addTimeOptions(select) {
       for (let minutes = 12 * 60; minutes <= 17 * 60; minutes += 30) {
         const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
@@ -633,79 +568,42 @@
         endSelect.setCustomValidity("");
         return;
       }
-
-      const selectedEntries = Array.from(selections.values());
-      if (selectedEntries.length === 0) {
-        productError.textContent = "請先選擇商品種類，並勾選至少一項商品。";
+      if (cartItems.length === 0) {
+        productError.textContent = "請先加入至少一項購買商品。";
         productError.hidden = false;
-        categoryGrid.querySelector("button").focus();
+        categorySelect.focus();
         return;
       }
-
-      const incomplete = selectedEntries.find(item => {
-        const product = productCategories
-          .flatMap(category => category.products)
-          .find(value => value.id === item.productId);
-        const needsCustomSize = Boolean(product && product.customSize && product.customSize.includes(item.size));
-        return !item.quantity ||
-          (item.quantity === "custom" &&
-            (!item.customQuantity || !Number.isInteger(Number(item.customQuantity)) || Number(item.customQuantity) < 1)) ||
-          (product && product.customName && !item.customName.trim()) ||
-          (needsCustomSize && !item.customSpec.trim());
-      });
-
-      if (incomplete) {
-        const category = productCategories.find(item => item.id === incomplete.categoryId);
-        showCategory(category);
-        productError.textContent = "請完成已勾選商品的數量或自訂欄位。";
+      if (productSelect.value && quantitySelect.value) {
+        productError.textContent = "目前選擇的商品尚未加入清單，請先點選「加入購買清單」。";
         productError.hidden = false;
-        const row = Array.from(productList.children).find(item => item.dataset.productId === incomplete.productId);
-        const invalidProduct = category.products.find(item => item.id === incomplete.productId);
-        const needsCustomSize = Boolean(invalidProduct.customSize && invalidProduct.customSize.includes(incomplete.size));
-        let field = row.querySelector(".product-quantity");
-        if (incomplete.quantity === "custom" && !incomplete.customQuantity) {
-          field = row.querySelector(".custom-quantity");
-        } else if (invalidProduct.customName && !incomplete.customName.trim()) {
-          field = row.querySelector(".custom-name");
-        } else if (needsCustomSize && !incomplete.customSpec.trim()) {
-          field = row.querySelector(".custom-spec");
-        }
-        field.reportValidity();
+        addItemButton.focus();
         return;
       }
 
       productError.hidden = true;
       const data = new FormData(form);
-      const groupedProducts = productCategories
-        .map(category => {
-          const items = selectedEntries.filter(item => item.categoryId === category.id);
-          if (!items.length) return "";
-          const lines = items.map(item => {
-            const details = [];
-            if (item.size) {
-              const product = category.products.find(value => value.id === item.productId);
-              const isCustom = product.customSize && product.customSize.includes(item.size);
-              details.push("尺寸：" + (isCustom ? item.customSpec : item.size));
-            }
-            details.push("數量：" + (item.quantity === "custom" ? item.customQuantity : item.quantity));
-            return "・" + item.productName + (item.customName ? "－" + item.customName : "") + "（" + details.join("，") + "）";
-          });
-          return category.name + "\n" + lines.join("\n");
-        })
-        .filter(Boolean)
-        .join("\n");
+      const groupedProducts = productCategories.map(category => {
+        const items = cartItems.filter(item => item.categoryId === category.id);
+        if (!items.length) return "";
+        return category.name + "\\n" + items.map(item =>
+          "・" + item.productName +
+          (item.size ? "（尺寸：" + item.size + "）" : "") +
+          " × " + item.quantity
+        ).join("\\n");
+      }).filter(Boolean).join("\\n");
 
       const text = [
         "明陽來村｜宅配申請摘要",
         "姓名：" + data.get("name").trim(),
         "聯絡電話：" + data.get("phone").trim(),
         "宅配地址：" + data.get("address").trim(),
-        "購買物品：\n" + groupedProducts,
+        "購買物品：\\n" + groupedProducts,
         "方便收貨時間：" + data.get("startTime") + "～" + data.get("endTime"),
         "",
         "提醒：送貨日期確認後會以電話聯絡。",
         "此摘要由 GitHub Pages 網頁產生，尚未自動傳送給店家。"
-      ].join("\n");
+      ].join("\\n");
 
       summary.textContent = text;
       result.classList.add("show");
