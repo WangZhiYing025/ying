@@ -174,7 +174,7 @@
       </header>
 
       <div class="content">
-        <p class="intro">以下欄位皆為必填，請確認聯絡電話與收件地址正確。</p>
+        <p class="intro">請填妥姓名、電話、地址與收貨時段；商品尺寸可選填。</p>
         <form id="deliveryForm">
           <div class="field">
             <label for="name">姓名<span class="required" aria-hidden="true">*</span></label>
@@ -660,11 +660,16 @@
         productError.textContent = "請完成已勾選商品的數量或自訂欄位。";
         productError.hidden = false;
         const row = Array.from(productList.children).find(item => item.dataset.productId === incomplete.productId);
-        const field = row.querySelector(".product-quantity").value === "custom" && !incomplete.customQuantity
-          ? row.querySelector(".custom-quantity")
-          : (incomplete.customName !== undefined && !incomplete.customName.trim())
-            ? row.querySelector(".custom-name")
-            : row.querySelector(".product-quantity");
+        const invalidProduct = category.products.find(item => item.id === incomplete.productId);
+        const needsCustomSize = Boolean(invalidProduct.customSize && invalidProduct.customSize.includes(incomplete.size));
+        let field = row.querySelector(".product-quantity");
+        if (incomplete.quantity === "custom" && !incomplete.customQuantity) {
+          field = row.querySelector(".custom-quantity");
+        } else if (invalidProduct.customName && !incomplete.customName.trim()) {
+          field = row.querySelector(".custom-name");
+        } else if (needsCustomSize && !incomplete.customSpec.trim()) {
+          field = row.querySelector(".custom-spec");
+        }
         field.reportValidity();
         return;
       }
