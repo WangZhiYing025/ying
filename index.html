@@ -551,6 +551,12 @@
       });
       renderCart();
       resetProductControls();
+      const currentCategory = productCategories.find(item => item.id === categorySelect.value);
+      if (currentCategory) {
+        appendOptions(productSelect, "請選擇商品", currentCategory.products.map(item => ({
+          value: item.id, label: item.name
+        })));
+      }
       productSelect.required = false;
       productSelect.focus();
       productError.hidden = true;
