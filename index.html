@@ -209,6 +209,11 @@
                 </select>
               </div>
 
+              <div class="field" id="customProductField" hidden>
+                <label for="customProductName">商品名稱<span class="required" aria-hidden="true">*</span></label>
+                <input id="customProductName" type="text" maxlength="100" placeholder="請輸入商品名稱" disabled>
+              </div>
+
               <div class="field" id="sizeField">
                 <label for="sizeSelect">尺寸／規格</label>
                 <select id="sizeSelect" disabled>
@@ -295,9 +300,10 @@
     const categorySelect = document.getElementById("categorySelect");
     const productSelect = document.getElementById("productSelect");
     const sizeSelect = document.getElementById("sizeSelect");
-    const sizeField = document.getElementById("sizeField");
     const quantitySelect = document.getElementById("quantitySelect");
     const customQuantity = document.getElementById("customQuantity");
+    const customProductField = document.getElementById("customProductField");
+    const customProductName = document.getElementById("customProductName");
     const addItemButton = document.getElementById("addItemButton");
     const orderList = document.getElementById("orderList");
     const emptyOrder = document.getElementById("emptyOrder");
@@ -408,10 +414,7 @@
       });
     }
 
-    function resetProductControls() {
-      productSelect.disabled = !categorySelect.value;
-      productSelect.required = Boolean(categorySelect.value);
-      appendOptions(productSelect, categorySelect.value ? "請選擇商品" : "請先選擇商品種類", []);
+    function resetProductDetails() {
       sizeSelect.disabled = true;
       appendOptions(sizeSelect, "此商品不需選擇尺寸", []);
       quantitySelect.disabled = true;
@@ -421,8 +424,18 @@
       customQuantity.hidden = true;
       customQuantity.disabled = true;
       customQuantity.required = false;
+      customProductName.value = "";
+      customProductName.disabled = true;
+      customProductName.required = false;
+      customProductField.hidden = true;
       addItemButton.disabled = true;
-      sizeField.hidden = false;
+    }
+
+    function resetProductControls() {
+      productSelect.disabled = !categorySelect.value;
+      productSelect.required = false;
+      appendOptions(productSelect, categorySelect.value ? "請選擇商品" : "請先選擇商品種類", []);
+      resetProductDetails();
     }
 
     function renderCart() {
@@ -466,7 +479,6 @@
       resetProductControls();
       if (category) {
         productSelect.disabled = false;
-        productSelect.required = true;
         appendOptions(productSelect, "請選擇商品", category.products.map(product => ({
           value: product.id, label: product.name
         })));
@@ -477,16 +489,26 @@
     productSelect.addEventListener("change", () => {
       const category = productCategories.find(item => item.id === categorySelect.value);
       const product = category && category.products.find(item => item.id === productSelect.value);
-      resetProductControls();
-      if (!product) return;
+      resetProductDetails();
+      if (!product) {
+        productSelect.required = false;
+        return;
+      }
 
-      productSelect.disabled = false;
       productSelect.required = true;
-      sizeSelect.disabled = !product.sizes || product.sizes.length === 0;
+      if (product.customName) {
+        customProductField.hidden = false;
+        customProductName.disabled = false;
+        customProductName.required = true;
+      }
+
+      const hasSizes = product.sizes && product.sizes.length > 0;
+      sizeSelect.disabled = !hasSizes;
       appendOptions(sizeSelect,
-        product.sizes && product.sizes.length ? "不指定尺寸" : "此商品不需選擇尺寸",
+        hasSizes ? "不指定尺寸" : "此商品不需選擇尺寸",
         (product.sizes || []).map(size => ({ value: size, label: size }))
       );
+
       quantitySelect.disabled = false;
       quantitySelect.required = true;
       appendOptions(quantitySelect, "請選擇數量", [
@@ -510,27 +532,32 @@
     addItemButton.addEventListener("click", () => {
       if (!categorySelect.reportValidity()) return;
       if (!productSelect.reportValidity()) return;
+      if (productSelect.value && productCategories
+        .find(category => category.id === categorySelect.value)
+        .products.find(product => product.id === productSelect.value).customName &&
+        !customProductName.reportValidity()) return;
       if (!quantitySelect.reportValidity()) return;
       if (quantitySelect.value === "custom" && !customQuantity.reportValidity()) return;
 
       const category = productCategories.find(item => item.id === categorySelect.value);
       const product = category.products.find(item => item.id === productSelect.value);
-      const quantity = quantitySelect.value === "custom" ? customQuantity.value : quantitySelect.value;
       cartItems.push({
         categoryId: category.id,
         categoryName: category.name,
         productId: product.id,
-        productName: product.customName ? customNameInput.value.trim() : product.name,
-        size: sizeSelect.value,
-        quantity: quantity
+        productName: product.customName ? customProductName.value.trim() : product.name,
+        size: sizeSelect.disabled ? "" : sizeSelect.value,
+        quantity: quantitySelect.value === "custom" ? customQuantity.value : quantitySelect.value
       });
       renderCart();
       resetProductControls();
+      productSelect.required = false;
       productSelect.focus();
       productError.hidden = true;
     });
 
     renderCart();
+
     function addTimeOptions(select) {
       for (let minutes = 12 * 60; minutes <= 17 * 60; minutes += 30) {
         const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
@@ -586,24 +613,24 @@
       const groupedProducts = productCategories.map(category => {
         const items = cartItems.filter(item => item.categoryId === category.id);
         if (!items.length) return "";
-        return category.name + "\\n" + items.map(item =>
+        return category.name + "\n" + items.map(item =>
           "・" + item.productName +
           (item.size ? "（尺寸：" + item.size + "）" : "") +
           " × " + item.quantity
-        ).join("\\n");
-      }).filter(Boolean).join("\\n");
+        ).join("\n");
+      }).filter(Boolean).join("\n");
 
       const text = [
         "明陽來村｜宅配申請摘要",
         "姓名：" + data.get("name").trim(),
         "聯絡電話：" + data.get("phone").trim(),
         "宅配地址：" + data.get("address").trim(),
-        "購買物品：\\n" + groupedProducts,
+        "購買物品：\n" + groupedProducts,
         "方便收貨時間：" + data.get("startTime") + "～" + data.get("endTime"),
         "",
         "提醒：送貨日期確認後會以電話聯絡。",
         "此摘要由 GitHub Pages 網頁產生，尚未自動傳送給店家。"
-      ].join("\\n");
+      ].join("\n");
 
       summary.textContent = text;
       result.classList.add("show");
